@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Добрые друзья — Большое приключение</title>
+<style>
+body{
+ margin:0;
+ font-family:"Comic Sans MS", Arial;
+ background:linear-gradient(#7fdfff,#fff0b3);
+ text-align:center;
+ overflow:hidden;
+}
+h1{margin-top:15px;}
+
+.box{
+ background:white;
+ border-radius:30px;
+ padding:30px;
+ max-width:650px;
+ margin:30px auto;
+ box-shadow:0 0 30px rgba(0,0,0,0.2);
+ position:relative;
+}
+
+.character{
+ font-size:110px;
+ transition:transform .4s;
+}
+
+.jump{transform:scale(1.2) rotate(8deg);}
+.shake{animation:shake .4s;}
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-8px)}
+50%{transform:translateX(8px)}
+75%{transform:translateX(-8px)}
+100%{transform:translateX(0)}
+}
+
+button{
+ display:block;
+ margin:15px auto;
+ padding:18px 30px;
+ font-size:22px;
+ border-radius:25px;
+ border:none;
+ cursor:pointer;
+ transition:.2s;
+}
+button:hover{transform:scale(1.05);}
+.good{background:#8fff9a;}
+.bad{background:#ffb6b6;}
+
+#stars{
+ position:absolute;
+ top:0; left:0; right:0;
+ pointer-events:none;
+}
+.star{
+ position:absolute;
+ font-size:30px;
+ animation:star 1s forwards;
+}
+@keyframes star{
+ 0%{opacity:1;transform:translateY(0) scale(1)}
+ 100%{opacity:0;transform:translateY(-100px) scale(1.5)}
+}
+
+#progress{
+ font-size:20px;
+ margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<h1>🌈 Добрые друзья — Большое приключение</h1>
+
+<div class="box">
+<div id="stars"></div>
+<div class="character" id="char">🧒</div>
+<p id="question"></p>
+
+<button class="good" onclick="answer(true)"></button>
+<button class="bad" onclick="answer(false)"></button>
+
+<p id="result"></p>
+<p id="progress"></p>
+</div>
+
+<script>
+let step=0;
+let score=0;
+const char=document.getElementById("char");
+const stars=document.getElementById("stars");
+
+const scenes=[
+{c:"🧒",q:"Мальчик грустит.",g:"Поддержать 🤗",b:"Дразнить 😜"},
+{c:"👧",q:"Девочка не может собрать игрушки.",g:"Помочь 🧸",b:"Убежать"},
+{c:"👦",q:"Друг упал.",g:"Помочь встать 💪",b:"Смеяться"},
+{c:"👧",q:"Нет карандаша.",g:"Поделиться ✏️",b:"Спрятать"},
+{c:"👦",q:"Боится темноты.",g:"Успокоить 🌙",b:"Пугать"},
+{c:"🧒",q:"Хочет другую игру.",g:"Договориться 🎲",b:"Настоять на своём"},
+{c:"👧",q:"Друг один сидит.",g:"Позвать играть 🎈",b:"Игнорировать"},
+{c:"👦",q:"Кто-то расстроен.",g:"Спросить что случилось 💛",b:"Не обращать внимания"},
+{c:"👧",q:"Друг ошибся.",g:"Поддержать ⭐",b:"Смеяться"},
+{c:"🧒",q:"Нужно убрать класс.",g:"Помочь убрать 🧹",b:"Спрятаться"},
+{c:"👦",q:"Друг боится выступать.",g:"Поддержать 👏",b:"Подшучивать"},
+{c:"👧",q:"Друг делится секретом.",g:"Сохранить секрет 🤫",b:"Рассказать всем"}
+];
+
+function pleasantTone(freq,duration){
+ const ctx=new AudioContext();
+ const o=ctx.createOscillator();
+ const g=ctx.createGain();
+ o.type="sine";
+ o.frequency.value=freq;
+ g.gain.value=0.08;
+ o.connect(g);
+ g.connect(ctx.destination);
+ o.start();
+ setTimeout(()=>o.stop(),duration);
+}
+
+function rewardMelody(){
+ pleasantTone(600,200);
+ setTimeout(()=>pleasantTone(800,200),200);
+ setTimeout(()=>pleasantTone(1000,300),400);
+}
+
+function burst(){
+ for(let i=0;i<8;i++){
+  const s=document.createElement("div");
+  s.className="star";
+  s.textContent="✨";
+  s.style.left=Math.random()*90+"%";
+  stars.appendChild(s);
+  setTimeout(()=>s.remove(),1000);
+ }
+}
+
+function answer(isGood){
+ if(isGood){
+  score++;
+  char.classList.add("jump");
+  pleasantTone(700,250);
+  burst();
+  document.getElementById("result").textContent="Молодец! Так поступают друзья!";
+ }else{
+  char.classList.add("shake");
+  pleasantTone(300,300);
+  document.getElementById("result").textContent="Подумай ещё.";
+ }
+
+ document.getElementById("progress").textContent=
+ "Сцена "+(step+1)+" из "+scenes.length+" | Очки: "+score;
+
+ setTimeout(()=>{
+  char.classList.remove("jump","shake");
+  next();
+ },1400);
+}
+
+function next(){
+ step++;
+ if(step<scenes.length){
+  loadScene();
+ }else{
+  rewardMelody();
+  document.querySelector(".box").innerHTML=
+  "<h2>🎉 Ты настоящий герой дружбы!</h2><p>Ты прошёл всё приключение!</p>";
+ }
+}
+
+function loadScene(){
+ char.textContent=scenes[step].c;
+ document.getElementById("question").textContent=scenes[step].q;
+ document.querySelectorAll("button")[0].textContent=scenes[step].g;
+ document.querySelectorAll("button")[1].textContent=scenes[step].b;
+ document.getElementById("result").textContent="";
+ document.getElementById("progress").textContent=
+ "Сцена "+(step+1)+" из "+scenes.length+" | Очки: "+score;
+}
+
+loadScene();
+</script>
+</body>
+</html>
